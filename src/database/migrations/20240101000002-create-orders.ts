@@ -17,7 +17,13 @@ module.exports = {
         },
       },
       status: {
-        type: DataTypes.ENUM('pending', 'processing', 'shipped', 'delivered', 'cancelled'),
+        type: DataTypes.ENUM(
+          'pending',
+          'processing',
+          'shipped',
+          'delivered',
+          'cancelled',
+        ),
         defaultValue: 'pending',
       },
       total: {
@@ -44,4 +50,3 @@ module.exports = {
     await queryInterface.dropTable('orders');
   },
 };
-

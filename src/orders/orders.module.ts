@@ -7,13 +7,9 @@ import { OrderItem } from './models/order-item.model';
 import { ProductsModule } from '../products/products.module';
 
 @Module({
-  imports: [
-    SequelizeModule.forFeature([Order, OrderItem]),
-    ProductsModule,
-  ],
+  imports: [SequelizeModule.forFeature([Order, OrderItem]), ProductsModule],
   controllers: [OrdersController],
   providers: [OrdersService],
   exports: [OrdersService],
 })
 export class OrdersModule {}
-

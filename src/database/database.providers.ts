@@ -20,10 +20,9 @@ export const databaseProviders = [
 
       sequelize.addModels([User, Product, Order, OrderItem]);
       await sequelize.authenticate();
-      
+
       return sequelize;
     },
     inject: [ConfigService],
   },
 ];
-

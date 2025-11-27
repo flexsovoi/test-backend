@@ -1,4 +1,12 @@
-import { IsArray, ValidateNested, IsInt, Min, IsString, IsOptional, IsNotEmpty } from 'class-validator';
+import {
+  IsArray,
+  ValidateNested,
+  IsInt,
+  Min,
+  IsString,
+  IsOptional,
+  IsNotEmpty,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 
 class OrderItemDto {
@@ -20,4 +28,3 @@ export class CreateOrderDto {
   @IsString()
   shippingAddress?: string;
 }
-

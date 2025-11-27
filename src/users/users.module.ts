@@ -11,4 +11,3 @@ import { User } from './models/user.model';
   exports: [UsersService],
 })
 export class UsersModule {}
-

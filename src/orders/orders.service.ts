@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException, BadRequestException, Inject } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  Inject,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { Order, OrderStatus } from './models/order.model';
@@ -27,9 +32,11 @@ export class OrdersService {
 
     for (const item of createOrderDto.items) {
       const product = await this.productsService.findOne(item.productId);
-      
+
       if (product.stock < item.quantity) {
-        throw new BadRequestException(`Insufficient stock for product ${product.name}`);
+        throw new BadRequestException(
+          `Insufficient stock for product ${product.name}`,
+        );
       }
 
       const itemTotal = product.price * item.quantity;
@@ -53,14 +60,16 @@ export class OrdersService {
       status: OrderStatus.PENDING,
     });
 
-    await Promise.all(orderItems.map(item => item.update({ orderId: order.id })));
+    await Promise.all(
+      orderItems.map((item) => item.update({ orderId: order.id })),
+    );
 
     return this.findOne(order.id);
   }
 
   async findAll(userId?: number): Promise<Order[]> {
     const where = userId ? { userId } : {};
-    
+
     return this.orderModel.findAll({
       where,
       include: [
@@ -106,7 +115,7 @@ export class OrdersService {
 
   async remove(id: number): Promise<void> {
     const order = await this.findOne(id);
-    
+
     await order.destroy();
   }
 
@@ -123,4 +132,3 @@ export class OrdersService {
     return this.findOne(id);
   }
 }
-

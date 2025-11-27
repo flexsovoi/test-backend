@@ -11,4 +11,3 @@ import { Product } from './models/product.model';
   exports: [ProductsService],
 })
 export class ProductsModule {}
-

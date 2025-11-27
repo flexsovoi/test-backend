@@ -1,4 +1,11 @@
-import { Table, Column, Model, DataType, HasMany, BeforeCreate } from 'sequelize-typescript';
+import {
+  Table,
+  Column,
+  Model,
+  DataType,
+  HasMany,
+  BeforeCreate,
+} from 'sequelize-typescript';
 import { Order } from '../../orders/models/order.model';
 import * as bcrypt from 'bcrypt';
 
@@ -64,4 +71,3 @@ export class User extends Model<User> {
     }
   }
 }
-

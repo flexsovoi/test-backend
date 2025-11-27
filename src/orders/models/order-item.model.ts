@@ -1,4 +1,11 @@
-import { Table, Column, Model, DataType, BelongsTo, ForeignKey } from 'sequelize-typescript';
+import {
+  Table,
+  Column,
+  Model,
+  DataType,
+  BelongsTo,
+  ForeignKey,
+} from 'sequelize-typescript';
 import { Order } from './order.model';
 import { Product } from '../../products/models/product.model';
 
@@ -55,4 +62,3 @@ export class OrderItem extends Model<OrderItem> {
   })
   updatedAt: Date;
 }
-

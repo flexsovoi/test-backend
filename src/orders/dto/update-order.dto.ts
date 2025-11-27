@@ -10,4 +10,3 @@ export class UpdateOrderDto {
   @IsString()
   shippingAddress?: string;
 }
-

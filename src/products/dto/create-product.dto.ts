@@ -1,4 +1,10 @@
-import { IsString, IsNumber, Min, IsOptional, IsNotEmpty } from 'class-validator';
+import {
+  IsString,
+  IsNumber,
+  Min,
+  IsOptional,
+  IsNotEmpty,
+} from 'class-validator';
 
 export class CreateProductDto {
   @IsString()
@@ -21,4 +27,3 @@ export class CreateProductDto {
   @IsString()
   category?: string;
 }
-
