@@ -1,29 +1,24 @@
 import {
-  IsString,
-  IsNumber,
-  Min,
-  IsOptional,
-  IsNotEmpty,
-} from 'class-validator';
+  ProductCategoryField,
+  ProductDescriptionField,
+  ProductNameField,
+  ProductPriceField,
+  ProductStockField,
+} from '../decorators';
 
 export class CreateProductDto {
-  @IsString()
-  @IsNotEmpty()
+  @ProductNameField()
   name: string;
 
-  @IsOptional()
-  @IsString()
+  @ProductDescriptionField()
   description?: string;
 
-  @IsNumber()
-  @Min(0)
+  @ProductPriceField()
   price: number;
 
-  @IsNumber()
-  @Min(0)
+  @ProductStockField()
   stock: number;
 
-  @IsOptional()
-  @IsString()
+  @ProductCategoryField()
   category?: string;
 }

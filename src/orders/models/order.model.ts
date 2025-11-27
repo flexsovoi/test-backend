@@ -1,11 +1,11 @@
 import {
-  Table,
-  Column,
-  Model,
-  DataType,
   BelongsTo,
-  HasMany,
+  Column,
+  DataType,
   ForeignKey,
+  HasMany,
+  Model,
+  Table,
 } from 'sequelize-typescript';
 import { User } from '../../users/models/user.model';
 import { OrderItem } from './order-item.model';

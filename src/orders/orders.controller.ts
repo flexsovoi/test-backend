@@ -1,19 +1,20 @@
 import {
-  Controller,
-  Get,
-  Post,
+  BadRequestException,
   Body,
-  Patch,
-  Param,
+  Controller,
   Delete,
+  Get,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  Request,
   UsePipes,
   ValidationPipe,
-  ParseIntPipe,
-  Request,
 } from '@nestjs/common';
-import { OrdersService } from './orders.service';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
+import { OrdersService } from './orders.service';
 
 @Controller('orders')
 export class OrdersController {
@@ -21,15 +22,22 @@ export class OrdersController {
 
   @Post()
   @UsePipes(new ValidationPipe())
-  create(@Request() req, @Body() createOrderDto: CreateOrderDto) {
-    const userId = req.user?.id || 1;
-    return this.ordersService.create(userId, createOrderDto);
+  create(
+    @Request() req: { userId: number },
+    @Body() createOrderDto: CreateOrderDto,
+  ) {
+    if (!req.userId) {
+      throw new BadRequestException('User ID is required');
+    }
+    return this.ordersService.create(req.userId, createOrderDto);
   }
 
   @Get()
-  findAll(@Request() req) {
-    const userId = req.user?.id;
-    return this.ordersService.findAll(userId);
+  findAll(@Request() req: { userId: number }) {
+    if (!req.userId) {
+      throw new BadRequestException('User ID is required');
+    }
+    return this.ordersService.findAll(req.userId);
   }
 
   @Get(':id')

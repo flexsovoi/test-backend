@@ -45,7 +45,7 @@ export class User extends Model<User> {
   lastName: string;
 
   @Column({
-    type: DataType.ENUM(UserRole.USER, UserRole.ADMIN),
+    type: DataType.ENUM(...Object.values(UserRole)),
     defaultValue: UserRole.USER,
   })
   role: string;

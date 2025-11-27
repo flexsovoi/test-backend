@@ -67,9 +67,10 @@ export class UsersService {
     return this.findOne(id);
   }
 
-  async remove(id: number): Promise<void> {
+  async remove(id: number): Promise<{ message: string }> {
     const user = await this.findOne(id);
     await user.destroy();
+    return { message: 'User deleted successfully' };
   }
 
   async validateUser(email: string, password: string): Promise<User | null> {

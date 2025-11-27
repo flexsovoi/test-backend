@@ -1,13 +1,12 @@
+import { Type } from 'class-transformer';
 import {
   IsArray,
-  ValidateNested,
   IsInt,
-  Min,
-  IsString,
   IsOptional,
-  IsNotEmpty,
+  IsString,
+  Min,
+  ValidateNested,
 } from 'class-validator';
-import { Type } from 'class-transformer';
 
 class OrderItemDto {
   @IsInt()
