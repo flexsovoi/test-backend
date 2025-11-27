@@ -1,20 +1,26 @@
-import { IsEmail, IsString, MinLength, IsOptional } from 'class-validator';
+import { IsEnum, IsOptional } from 'class-validator';
+import {
+  UserEmailField,
+  UserFirstNameField,
+  UserLastNameField,
+  UserPasswordField,
+} from '../decorators';
+import { UserRole } from '../types/user.types';
 
 export class CreateUserDto {
-  @IsEmail()
+  @UserEmailField()
   email: string;
 
-  @IsString()
-  @MinLength(6)
+  @UserPasswordField()
   password: string;
 
-  @IsString()
+  @UserFirstNameField()
   firstName: string;
 
-  @IsString()
+  @UserLastNameField()
   lastName: string;
 
   @IsOptional()
-  @IsString()
-  role?: string;
+  @IsEnum(UserRole)
+  role?: UserRole;
 }

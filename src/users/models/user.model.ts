@@ -1,13 +1,14 @@
+import * as bcrypt from 'bcrypt';
 import {
-  Table,
+  BeforeCreate,
   Column,
-  Model,
   DataType,
   HasMany,
-  BeforeCreate,
+  Model,
+  Table,
 } from 'sequelize-typescript';
 import { Order } from '../../orders/models/order.model';
-import * as bcrypt from 'bcrypt';
+import { UserRole } from '../types/user.types';
 
 @Table({ tableName: 'users' })
 export class User extends Model<User> {
@@ -44,8 +45,8 @@ export class User extends Model<User> {
   lastName: string;
 
   @Column({
-    type: DataType.ENUM('user', 'admin'),
-    defaultValue: 'user',
+    type: DataType.ENUM(UserRole.USER, UserRole.ADMIN),
+    defaultValue: UserRole.USER,
   })
   role: string;
 
