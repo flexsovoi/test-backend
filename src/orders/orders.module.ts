@@ -1,15 +1,13 @@
 import { Module } from '@nestjs/common';
-import { SequelizeModule } from '@nestjs/sequelize';
-import { OrdersController } from './orders.controller';
-import { OrdersService } from './orders.service';
-import { Order } from './models/order.model';
-import { OrderItem } from './models/order-item.model';
 import { ProductsModule } from '../products/products.module';
+import { OrdersController } from './orders.controller';
+import { ordersProviders } from './orders.providers';
+import { OrdersService } from './orders.service';
 
 @Module({
-  imports: [SequelizeModule.forFeature([Order, OrderItem]), ProductsModule],
+  imports: [ProductsModule],
   controllers: [OrdersController],
-  providers: [OrdersService],
+  providers: [OrdersService, ...ordersProviders],
   exports: [OrdersService],
 })
 export class OrdersModule {}

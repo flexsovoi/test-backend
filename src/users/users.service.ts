@@ -1,19 +1,19 @@
 import {
-  Injectable,
-  Inject,
   ConflictException,
+  Inject,
+  Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { InjectModel } from '@nestjs/sequelize';
-import { User } from './models/user.model';
+import * as bcrypt from 'bcrypt';
+import { USER_REPOSITORY } from './constants';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import * as bcrypt from 'bcrypt';
+import { User } from './models/user.model';
 
 @Injectable()
 export class UsersService {
   constructor(
-    @InjectModel(User)
+    @Inject(USER_REPOSITORY)
     private userModel: typeof User,
   ) {}
 

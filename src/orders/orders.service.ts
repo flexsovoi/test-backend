@@ -1,23 +1,23 @@
 import {
+  BadRequestException,
+  ForbiddenException,
+  Inject,
   Injectable,
   NotFoundException,
-  BadRequestException,
-  Inject,
 } from '@nestjs/common';
-import { InjectModel } from '@nestjs/sequelize';
-import { Sequelize } from 'sequelize-typescript';
-import { Order, OrderStatus } from './models/order.model';
-import { OrderItem } from './models/order-item.model';
+import { ProductsService } from '../products/products.service';
+import { ORDER_ITEM_REPOSITORY, ORDER_REPOSITORY } from './constants';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
-import { ProductsService } from '../products/products.service';
+import { OrderItem } from './models/order-item.model';
+import { Order, OrderStatus } from './models/order.model';
 
 @Injectable()
 export class OrdersService {
   constructor(
-    @InjectModel(Order)
+    @Inject(ORDER_REPOSITORY)
     private orderModel: typeof Order,
-    @InjectModel(OrderItem)
+    @Inject(ORDER_ITEM_REPOSITORY)
     private orderItemModel: typeof OrderItem,
     private productsService: ProductsService,
   ) {}
@@ -121,6 +121,10 @@ export class OrdersService {
 
   async cancelOrder(id: number, userId: number): Promise<Order> {
     const order = await this.findOne(id);
+
+    if (order.userId !== userId) {
+      throw new ForbiddenException('You cannot cancel this order');
+    }
 
     if (order.status === OrderStatus.DELIVERED) {
       throw new BadRequestException('Cannot cancel delivered order');

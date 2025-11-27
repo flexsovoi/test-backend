@@ -1,18 +1,19 @@
 import {
+  BadRequestException,
+  Inject,
   Injectable,
   NotFoundException,
-  BadRequestException,
 } from '@nestjs/common';
-import { InjectModel } from '@nestjs/sequelize';
-import { Product } from './models/product.model';
+import { Sequelize } from 'sequelize-typescript';
+import { PRODUCT_REPOSITORY } from './constants';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
-import { Sequelize } from 'sequelize-typescript';
+import { Product } from './models/product.model';
 
 @Injectable()
 export class ProductsService {
   constructor(
-    @InjectModel(Product)
+    @Inject(PRODUCT_REPOSITORY)
     private productModel: typeof Product,
   ) {}
 
