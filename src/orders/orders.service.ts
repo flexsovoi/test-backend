@@ -181,7 +181,7 @@ export class OrdersService {
       }
       await order.update({ status: OrderStatus.CANCELLED }, { transaction });
       await transaction.commit();
-      return await this.findOne(id, transaction);
+      return await this.findOne(id);
     } catch (error) {
       await transaction.rollback();
       console.error('Error canceling order:', error.message);

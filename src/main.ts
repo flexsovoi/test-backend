@@ -1,12 +1,16 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
+import { userIdMiddleware } from './common/middleware/user-id.middleware';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   app.enableCors();
   app.setGlobalPrefix('api');
+
+  app.use('/api/orders', userIdMiddleware);
+
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,

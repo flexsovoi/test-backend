@@ -59,8 +59,11 @@ export class OrdersController {
   }
 
   @Post(':id/cancel')
-  cancel(@Param('id', ParseIntPipe) id: number, @Request() req) {
-    const userId = req.user?.id || 1;
+  cancel(
+    @Param('id', ParseIntPipe) id: number,
+    @Request() req: { userId: number },
+  ) {
+    const userId = req.userId;
     return this.ordersService.cancelOrder(id, userId);
   }
 }
