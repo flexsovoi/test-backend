@@ -8,15 +8,8 @@ import {
   Table,
 } from 'sequelize-typescript';
 import { User } from '../../users/models/user.model';
+import { OrderStatus } from '../types';
 import { OrderItem } from './order-item.model';
-
-export enum OrderStatus {
-  PENDING = 'pending',
-  PROCESSING = 'processing',
-  SHIPPED = 'shipped',
-  DELIVERED = 'delivered',
-  CANCELLED = 'cancelled',
-}
 
 @Table({ tableName: 'orders' })
 export class Order extends Model<Order> {

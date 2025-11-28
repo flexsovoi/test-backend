@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Sequelize } from 'sequelize-typescript';
+import { Op, Transaction } from 'sequelize';
 import { PRODUCT_REPOSITORY } from './constants';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
@@ -27,8 +27,11 @@ export class ProductsService {
     });
   }
 
-  async findOne(id: number): Promise<Product> {
-    const product = await this.productModel.findByPk(id);
+  async findOne(id: number, transaction?: Transaction): Promise<Product> {
+    const product = await this.productModel.findByPk(id, {
+      lock: transaction ? transaction.LOCK.UPDATE : undefined,
+      transaction,
+    });
 
     if (!product) {
       throw new NotFoundException(`Product with ID ${id} not found`);
@@ -40,12 +43,13 @@ export class ProductsService {
   async update(
     id: number,
     updateProductDto: UpdateProductDto,
+    transaction?: Transaction,
   ): Promise<Product> {
-    const product = await this.findOne(id);
+    const product = await this.findOne(id, transaction);
 
     await product.update(updateProductDto);
 
-    return this.findOne(id);
+    return this.findOne(id, transaction);
   }
 
   async remove(id: number): Promise<void> {
@@ -53,26 +57,31 @@ export class ProductsService {
     await product.destroy();
   }
 
-  async decreaseStock(productId: number, quantity: number): Promise<void> {
-    const product = await this.findOne(productId);
-
+  async decreaseStock(
+    productId: number,
+    quantity: number,
+    transaction?: Transaction,
+  ): Promise<Product> {
+    const product = await this.findOne(productId, transaction);
     if (product.stock < quantity) {
       throw new BadRequestException('Insufficient stock');
     }
-
-    product.stock -= quantity;
-    await product.save();
+    await product.update({ stock: product.stock - quantity }, { transaction });
+    return product;
   }
 
-  async increaseStock(productId: number, quantity: number): Promise<void> {
-    const product = await this.findOne(productId);
-    product.stock += quantity;
-    await product.save();
+  async increaseStock(
+    productId: number,
+    quantity: number,
+    transaction?: Transaction,
+  ): Promise<Product> {
+    const product = await this.findOne(productId, transaction);
+    await product.update({ stock: product.stock + quantity }, { transaction });
+    return product;
   }
 
   async searchByName(name: string): Promise<Product[]> {
-    return this.productModel.findAll({
-      where: Sequelize.literal(`name ILIKE '%${name}%'`),
-    } as any);
+    const searchCondition = [Op.like, 'name', `%${name}%`];
+    return this.productModel.findAll({ where: searchCondition } as any);
   }
 }

@@ -5,12 +5,14 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { Transaction } from 'sequelize';
 import { ProductsService } from '../products/products.service';
 import { ORDER_ITEM_REPOSITORY, ORDER_REPOSITORY } from './constants';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
 import { OrderItem } from './models/order-item.model';
-import { Order, OrderStatus } from './models/order.model';
+import { Order } from './models/order.model';
+import { OrderStatus } from './types';
 
 @Injectable()
 export class OrdersService {
@@ -23,48 +25,76 @@ export class OrdersService {
   ) {}
 
   async create(userId: number, createOrderDto: CreateOrderDto): Promise<Order> {
-    if (!createOrderDto.items || createOrderDto.items.length === 0) {
+    const { items, shippingAddress } = createOrderDto;
+    if (!items || items.length === 0) {
       throw new BadRequestException('Order must have at least one item');
     }
+    const transaction = await this.orderModel.sequelize.transaction();
+    try {
+      let total = 0;
+      const productUpdates = [];
 
-    let total = 0;
-    const orderItems = [];
-
-    for (const item of createOrderDto.items) {
-      const product = await this.productsService.findOne(item.productId);
-
-      if (product.stock < item.quantity) {
-        throw new BadRequestException(
-          `Insufficient stock for product ${product.name}`,
+      for (const item of items) {
+        const product = await this.productsService.findOne(
+          item.productId,
+          transaction,
         );
+
+        if (product.stock < item.quantity) {
+          throw new BadRequestException(
+            `Insufficient stock for product ${product.name}`,
+          );
+        }
+
+        const itemTotal = product.price * item.quantity;
+        total += itemTotal;
+
+        productUpdates.push({
+          product,
+          newStock: product.stock - item.quantity,
+          itemData: {
+            productId: item.productId,
+            quantity: item.quantity,
+            price: product.price,
+          },
+        });
       }
 
-      const itemTotal = product.price * item.quantity;
-      total += itemTotal;
+      const order = await this.orderModel.create(
+        {
+          total,
+          status: OrderStatus.PENDING,
+          shippingAddress: shippingAddress || '',
+          userId,
+        },
+        { transaction },
+      );
 
-      const orderItem = await this.orderItemModel.create({
-        productId: item.productId,
-        quantity: item.quantity,
-        price: product.price,
-      });
+      for (const update of productUpdates) {
+        await this.orderItemModel.create(
+          {
+            orderId: order.id,
+            productId: update.itemData.productId,
+            quantity: update.itemData.quantity,
+            price: update.itemData.price,
+          },
+          { transaction },
+        );
 
-      orderItems.push(orderItem);
-
-      await this.productsService.decreaseStock(item.productId, item.quantity);
+        await update.product.update(
+          {
+            stock: update.newStock,
+          },
+          { transaction },
+        );
+      }
+      await transaction.commit();
+      return await this.findOne(order.id);
+    } catch (error) {
+      await transaction.rollback();
+      console.error('Error creating order:', error.message);
+      throw error;
     }
-
-    const order = await this.orderModel.create({
-      userId,
-      total,
-      shippingAddress: createOrderDto.shippingAddress || '',
-      status: OrderStatus.PENDING,
-    });
-
-    await Promise.all(
-      orderItems.map((item) => item.update({ orderId: order.id })),
-    );
-
-    return this.findOne(order.id);
   }
 
   async findAll(userId?: number): Promise<Order[]> {
@@ -85,7 +115,7 @@ export class OrdersService {
     });
   }
 
-  async findOne(id: number): Promise<Order> {
+  async findOne(id: number, transaction?: Transaction): Promise<Order> {
     const order = await this.orderModel.findByPk(id, {
       include: [
         {
@@ -96,6 +126,7 @@ export class OrdersService {
           association: 'items',
         },
       ],
+      transaction,
     });
 
     if (!order) {
@@ -120,19 +151,41 @@ export class OrdersService {
   }
 
   async cancelOrder(id: number, userId: number): Promise<Order> {
-    const order = await this.findOne(id);
+    const transaction = await this.orderModel.sequelize.transaction();
+    try {
+      const order = await this.findOne(id, transaction);
+      if (!order) {
+        throw new NotFoundException(`Order with ID ${id} not found`);
+      }
+      if (order.userId !== userId) {
+        throw new ForbiddenException('You cannot cancel this order');
+      }
 
-    if (order.userId !== userId) {
-      throw new ForbiddenException('You cannot cancel this order');
+      if (
+        order.status === OrderStatus.DELIVERED ||
+        order.status === OrderStatus.SHIPPED
+      ) {
+        throw new BadRequestException(
+          'Cannot cancel shipped or delivered order',
+        );
+      }
+      if (order.status === OrderStatus.CANCELLED) {
+        throw new BadRequestException('Order already cancelled');
+      }
+      for (const item of order.items) {
+        await this.productsService.increaseStock(
+          item.productId,
+          item.quantity,
+          transaction,
+        );
+      }
+      await order.update({ status: OrderStatus.CANCELLED }, { transaction });
+      await transaction.commit();
+      return await this.findOne(id, transaction);
+    } catch (error) {
+      await transaction.rollback();
+      console.error('Error canceling order:', error.message);
+      throw error;
     }
-
-    if (order.status === OrderStatus.DELIVERED) {
-      throw new BadRequestException('Cannot cancel delivered order');
-    }
-
-    order.status = OrderStatus.CANCELLED;
-    await order.save();
-
-    return this.findOne(id);
   }
 }

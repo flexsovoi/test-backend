@@ -28,10 +28,11 @@ export class UsersService {
 
     const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
 
-    return this.userModel.create({
+    const user = await this.userModel.create({
       ...createUserDto,
       password: hashedPassword,
     });
+    return await this.findOne(user.id);
   }
 
   async findAll(): Promise<User[]> {
@@ -71,17 +72,5 @@ export class UsersService {
     const user = await this.findOne(id);
     await user.destroy();
     return { message: 'User deleted successfully' };
-  }
-
-  async validateUser(email: string, password: string): Promise<User | null> {
-    const user = await this.findByEmail(email);
-
-    if (!user) {
-      return null;
-    }
-
-    const isPasswordValid = await bcrypt.compare(password, user.password);
-
-    return user;
   }
 }

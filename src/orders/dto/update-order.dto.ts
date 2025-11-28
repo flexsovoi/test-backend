@@ -1,5 +1,5 @@
-import { IsOptional, IsEnum, IsString } from 'class-validator';
-import { OrderStatus } from '../models/order.model';
+import { IsEnum, IsOptional, IsString } from 'class-validator';
+import { OrderStatus } from '../types';
 
 export class UpdateOrderDto {
   @IsOptional()
